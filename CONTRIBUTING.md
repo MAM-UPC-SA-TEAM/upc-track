@@ -6,7 +6,7 @@
 feature/<issue>-<tema>  ──PR──▶  develop  ──PR (paso a producción)──▶  main
 ```
 
-- **`main` es solo producción.** Vercel y Render despliegan desde ahí. Solo recibe cambios desde `develop`, y siempre mediante un pull request.
+- **`main` es solo producción.** Cloudflare y Render despliegan desde ahí. Solo recibe cambios desde `develop`, y siempre mediante un pull request.
 - **`develop` es la rama de integración** (es la rama `dev` del remoto). Cada issue va en su propia rama (`feature/w04-gobernanza`) y se fusiona a `develop` mediante PR; ahí se verifica.
 - No se hace push directo a `main` ni a `develop`. Todo entra por PR y con el CI en verde.
 
@@ -76,7 +76,7 @@ Se hace cuando hay un avance estable (fin de hito o entrega), no en cada issue.
    git switch develop && git pull --ff-only
    ```
 
-6. Verifica el despliegue de Vercel/Render desde `main` y que `/api/health` responda.
+6. Verifica el despliegue de Cloudflare/Render desde `main` y que `/api/health` responda.
 
 `develop` y `main` están protegidas: PR obligatorio y checks de CI requeridos (`frontend (lint + build)` y `backend (lint + test)`), sin aprobaciones obligatorias. No existe push directo a ninguna de las dos.
 

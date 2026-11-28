@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  // android/ guarda la copia compilada de la web (cap sync) y las salidas de Gradle: no es código fuente
+  globalIgnores(['dist', 'coverage', 'android']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

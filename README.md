@@ -43,7 +43,7 @@ Limitaciones del plan gratuito que conviene conocer:
 3. `npm run install:all` (instala la raiz, `backend/` y `frontend/`).
 4. `npm run dev` (backend en :3000, frontend en :5173).
 
-Pruebas y calidad (desde la raiz): `npm run lint`, `npm test` (backend con `node:test` y frontend con Vitest) y `npm run build`. Las pruebas de extremo a extremo (Playwright) usan su propia base desechable: `npm run e2e:db:up && npm run e2e`. Detalle en `docs/testing.md`. El CI (`.github/workflows/ci.yml`) corre lint, cobertura, build y e2e en cada PR.
+Pruebas y calidad (desde la raiz): `npm run lint`, `npm test` (backend con `node:test` y frontend con Vitest) y `npm run build`. Las pruebas de extremo a extremo (Playwright) usan su propia base desechable: la primera vez `npx playwright install chromium`, y luego `npm run e2e:db:up && npm run e2e`. Detalle en `docs/testing.md`. El CI (`.github/workflows/ci.yml`) corre lint, cobertura, build y e2e en cada PR.
 
 Usuarios demo (clave `Admin123*`): `admin`, `conductor`, `estudiante`.
 
@@ -72,6 +72,20 @@ Ejemplo:
 `VITE_API_URL=https://upc-track.onrender.com`
 
 ## Despliegue
+
+Orden: base de datos, backend, frontend y usuarios.
+
+### Base de datos en Neon
+
+1. Crear un proyecto en Neon y copiar la cadena de conexion (*Connect > Connection string*, con `sslmode=require`). Es un secreto: no va en el repositorio.
+2. Cargar el esquema y los datos iniciales (sin usuarios) desde `backend/`, con esa cadena en `DATABASE_URL`:
+
+```bash
+cd backend
+DATABASE_URL='postgresql://...?sslmode=require' npm run db:migrate -- --seed seed.prod.sql
+```
+
+Para `db:usuario` (mas abajo) la cadena tambien debe estar en `DATABASE_URL` (en el entorno o en `backend/.env`).
 
 ### Backend en Render (Web Service)
 
