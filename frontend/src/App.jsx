@@ -133,9 +133,12 @@ export default function App() {
             </RutaProtegida>
           } />
 
+          {/* Landing de la feria: pública y solo en la web */}
+          {!esNativa && <Route path="/feria" element={<LandingPage />} />}
+
           {/* Redirecciones */}
-          {/* En la app nativa no hay landing: se arranca en el login */}
-          <Route path="/" element={esNativa ? <Navigate to="/login" replace /> : <LandingPage />} />
+          {/* La portada es la aplicación: con sesión, el inicio del rol; sin ella, RutaProtegida lleva al login */}
+          <Route path="/" element={<Navigate to="/inicio" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
         </Suspense>

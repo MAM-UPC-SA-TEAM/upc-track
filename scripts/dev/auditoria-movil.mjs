@@ -80,7 +80,7 @@ const medir = () => {
 }
 
 const paginas = [
-  { rol: null, ruta: '/', nombre: 'landing' },
+  { rol: null, ruta: '/feria', nombre: 'landing' },
   { rol: null, ruta: '/login', nombre: 'login' },
   { rol: null, ruta: '/registro', nombre: 'registro' },
   { rol: 'estudiante', ruta: '/inicio', nombre: 'est-inicio' },

@@ -1,7 +1,7 @@
 // Reglas del splash de arranque (U35). La animación vive en components/shared/Splash.jsx.
 //
 //  · Una vez por arranque en frío: volver del fondo no remonta la app, y una vez mostrado no se repite.
-//  · En el navegador la landing (/) abre directo; el splash es de la app (APK, PWA instalada y rutas internas).
+//  · En el navegador la landing de la feria (/feria) abre directo; el splash es de la app (portada, APK y PWA).
 
 import { esNativa } from './platform'
 
@@ -30,5 +30,5 @@ export const prefiereMenosMovimiento = () => Boolean(window.matchMedia?.('(prefe
 export function debeMostrarSplash({ ruta = window.location.pathname, nativa = esNativa, standalone = enStandalone() } = {}) {
   if (yaMostrado) return false
   if (nativa || standalone) return true
-  return ruta !== '/'
+  return ruta !== '/feria'
 }
