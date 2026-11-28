@@ -43,7 +43,7 @@ describe('Inicio del estudiante', () => {
     const eta = await seccionEta()
     expect(eta.getByText('Centro - UPC')).toBeInTheDocument()
     expect(eta.getByText(/Bus 1 · a [\d,.]+ km/)).toBeInTheDocument()
-    expect(eta.getByRole('status')).toHaveTextContent(/Tu bus llega a Parque Principal en \d+ minutos\. Dato validado\./)
+    expect(eta.getByRole('status')).toHaveTextContent(/Tu bus llega a Parque Principal en \d+ minutos?\. Dato validado\./)
     expect(eta.getByText('Tiempo estimado por distancia en línea recta.')).toBeInTheDocument()
   })
 
