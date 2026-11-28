@@ -188,4 +188,5 @@ Riesgos detectados:
 Plan de mejora:
 1. ~~Hacer la release a `main` y verificar las cabeceras~~: hecho. El tag `v1.0.0` y la Release con el APK quedan para el congelamiento del 01-dic (Q07).
 2. Calentar el servicio antes de la sustentación y mantener el plan B local (Q06).
-3. Completar la guía manual de la sección 6 de `14_validacion_rf_rnf.md` y las pruebas en dispositivo (#39) y con usuarios (#42).
+3. RNF5: verificado también en Firefox y WebKit el 28-nov; queda como excepción el Safari real.
+4. Completar la guía manual de la sección 6 de `14_validacion_rf_rnf.md` y las pruebas en dispositivo (#39) y con usuarios (#42).
