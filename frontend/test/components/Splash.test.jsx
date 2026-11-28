@@ -42,11 +42,12 @@ afterEach(() => {
 })
 
 describe('debeMostrarSplash', () => {
-  it('en el navegador la landing (/) abre directo; las rutas internas, la app nativa y la PWA instalada, con splash', () => {
-    expect(debeMostrarSplash({ ruta: '/', nativa: false, standalone: false })).toBe(false)
+  it('en el navegador la landing (/feria) abre directo; la portada, las rutas internas, la app nativa y la PWA, con splash', () => {
+    expect(debeMostrarSplash({ ruta: '/feria', nativa: false, standalone: false })).toBe(false)
+    expect(debeMostrarSplash({ ruta: '/', nativa: false, standalone: false })).toBe(true)
     expect(debeMostrarSplash({ ruta: '/login', nativa: false, standalone: false })).toBe(true)
-    expect(debeMostrarSplash({ ruta: '/', nativa: true, standalone: false })).toBe(true)
-    expect(debeMostrarSplash({ ruta: '/', nativa: false, standalone: true })).toBe(true)
+    expect(debeMostrarSplash({ ruta: '/feria', nativa: true, standalone: false })).toBe(true)
+    expect(debeMostrarSplash({ ruta: '/feria', nativa: false, standalone: true })).toBe(true)
   })
 })
 
@@ -82,7 +83,7 @@ describe('<Splash />', () => {
   })
 
   it('en la landing del navegador no aparece', () => {
-    irA('/')
+    irA('/feria')
     render(<Splash />)
     expect(screen.queryByRole('status')).toBeNull()
   })
@@ -143,14 +144,14 @@ describe('<Splash />', () => {
   })
 
   it('si no se muestra (landing en el navegador) no toca la barra de estado', () => {
-    irA('/')
+    irA('/feria')
     render(<Splash />)
     expect(fijarBarraEstadoClara).not.toHaveBeenCalled()
   })
 
-  it('en la PWA instalada (standalone) aparece aunque la ruta sea /', () => {
+  it('en la PWA instalada (standalone) aparece aunque la ruta sea la de la landing', () => {
     entorno({ standalone: true })
-    irA('/')
+    irA('/feria')
     render(<Splash />)
     expect(screen.getByRole('status')).toBeInTheDocument()
   })

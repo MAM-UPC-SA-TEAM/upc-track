@@ -17,6 +17,7 @@ Primera versión entregable de UpcTrack: monitoreo en tiempo real de los buses d
 - **Simulador de conductor** (`scripts/dev/simular-recorrido.mjs`) y **calculadora de resultados de usabilidad** (`scripts/dev/usabilidad-resultados.mjs`) (PR #163, #164).
 
 ### Cambiado
+- La portada (`/`) abre la aplicación (login o inicio del rol); la landing de la feria pasa a `/feria` (#179).
 - **Backend migrado de MySQL a PostgreSQL** (`pg`) (#61).
 - Capas del backend: `busService`, `usuarioService` y `rutaService`; los controladores ya no ejecutan SQL y las operaciones de varios pasos son transaccionales (B01 y B02, PR #150, #151).
 - **Manejo de errores centralizado**: `HttpError`, `asyncHandler` y `errorHandler` en lugar de 34 bloques `try/catch` repetidos (B05, PR #165).

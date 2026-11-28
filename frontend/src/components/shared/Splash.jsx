@@ -18,7 +18,7 @@ import './Splash.css'
 //  · Si el servidor está despertando (Render, ~1 min en frío) se retira de inmediato: el aviso «Despertando el
 //    servidor» toma el relevo y no hay dos pantallas de espera seguidas.
 //  · Con prefers-reduced-motion no hay movimiento ni fundido: forma fija y salida en el acto.
-//  · En el navegador la landing (/) abre directo; el splash es de la app (APK, PWA instalada y rutas internas).
+//  · En el navegador la landing de la feria (/feria) abre directo; el splash es de la app (portada, APK y PWA).
 //  · Siempre en papel claro, aunque el tema de la app sea oscuro: el splash nativo de Android es siempre claro y sigue
 //    el modo del sistema, no el tema elegido en la app. Así el relevo no cambia de color y, al terminar, el fundido
 //    de salida revela la interfaz (clara u oscura) en lugar de un destello.
