@@ -432,11 +432,13 @@ export default function MapaTiempoReal() {
               <Encuadre puntos={puntosSeleccion} claveSel={claveSeleccion} centro={centro} ruta={puntosEncuadre} clave={`${rutaSeleccionada?.id_ruta ?? 'todas'}-${geometriaRuta.length}-${geometriasRutas.length}`} />
               <AlTocarMapa onTocar={limpiarSeleccion} />
 
-              {geometriasRutas.map((g, idx) => (
-                <Fragment key={`ruta-${g.idRuta ?? idx}`}>
-                  <Polyline positions={g.puntos} interactive={false} className="ruta-casing" color="#fbfaf4" weight={g.estilo.peso + 4} />
-                  <Polyline positions={g.puntos} interactive={false} className={g.estilo.clase} color="#1e6b2e" weight={g.estilo.peso} dashArray={g.estilo.dash} />
-                </Fragment>
+              {/* Primero todos los halos y después todas las líneas: el halo de una ruta es más ancho que la
+                  línea de otra y, dibujado encima, la taparía donde comparten calle */}
+              {geometriasRutas.map(g => (
+                <Polyline key={`halo-${g.idRuta}`} positions={g.puntos} interactive={false} className="ruta-casing" color="#fbfaf4" weight={g.estilo.peso + 4} />
+              ))}
+              {geometriasRutas.map(g => (
+                <Polyline key={`ruta-${g.idRuta}`} positions={g.puntos} interactive={false} className={g.estilo.clase} color="#1e6b2e" weight={g.estilo.peso} dashArray={g.estilo.dash} />
               ))}
               {geometriasRutas.length === 0 && puntosRuta.length > 1 && (
                 <>
