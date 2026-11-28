@@ -28,6 +28,7 @@ Primera versión entregable de UpcTrack: monitoreo en tiempo real de los buses d
 - El conductor sin permiso de ubicación quedaba «en recorrido» sin transmitir (PR #159).
 - Un origen rechazado por CORS respondía 500 (ahora 403) y un JSON mal formado devolvía una página HTML (ahora 400 en JSON) (PR #165).
 - El avatar de la barra superior no incluía sus iniciales en el nombre accesible (WCAG 2.5.3) (PR #158).
+- Con «Todas» las rutas, una tapaba a otra donde comparten calle (#174, PR #175) y el lector de pantalla leía «1 minutos» (PR #176).
 - Varios ajustes de interfaz: el recorrido sobrevive a la navegación, «Ver bus» abre la ruta correcta, el mapa no se oscurece con el tema oscuro, el indicador «Validado» no se reinicia sin dato nuevo, controles de zoom que tapaban el menú, entre otros (PR #115 a #133).
 
 ### Seguridad
@@ -37,7 +38,7 @@ Primera versión entregable de UpcTrack: monitoreo en tiempo real de los buses d
 ### Pruebas y calidad
 - Pirámide de pruebas: unitarias e integración HTTP del backend, pruebas con PostgreSQL real, pruebas del frontend, 20 e2e con Playwright y cobertura con umbral del 60 % en CI (Q08, PR #81 a #94, #146).
 - Auditoría móvil a 390 y 768 px y axe-core: 0 violaciones WCAG 2.1 A/AA en las pantallas principales.
-- Validación de requisitos sobre una réplica local y la nube: 10 de 15 RF y 10 de 15 RNF cumplen y ninguno incumple; el resto exige validación manual (`docs/14_validacion_rf_rnf.md`).
+- Validación de requisitos sobre una réplica local y la nube: 15 de 15 RF y 10 de 15 RNF cumplen y ninguno incumple; los RNF restantes son parciales o exigen validación manual (`docs/14_validacion_rf_rnf.md`).
 
 ### Documentación
 - Manual técnico y de usuario, documentación de BD, interfaz, herramientas, bitácora e índice de entrega al día (Q04, PR #160, #161).

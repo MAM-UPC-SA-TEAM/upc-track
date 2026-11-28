@@ -32,7 +32,7 @@ El equipo activo es de **una persona**, que hace de presentador y de conductor. 
 | 3:00 | **Estudiante** (3 min) | Laptop: iniciar sesión, **Inicio** (tiempo de llegada a la parada), **Mapa**, **Rutas** y horarios. | Dato «Validado hace Xs»; si se pierde la señal, el dato se anula con un sello. |
 | 6:00 | **Conductor** (3 min) | Teléfono (APK): iniciar sesión, **Iniciar recorrido** (aceptar el permiso), mostrar «Transmitiendo». En la laptop, el bus se mueve. Enviar un aviso de **Retraso** y mostrar que llega como notificación. | Wake Lock, permiso de ubicación, transmisión cada ~4 s. |
 | 9:00 | **Administrador** (2 min) | Aprobar una cuenta recién registrada (preparada de antemano), crear o editar un bus o una ruta. | Registro solo con `@unicesar.edu.co` y aprobación manual. |
-| 11:00 | **Calidad** (2 min) | Pestaña de GitHub Actions (CI en verde), informe de validación y tablero. | 656 pruebas automatizadas y 20 e2e, accesibilidad sin violaciones, 10/15 RF y 10/15 RNF cumplen, 0 incumplen. |
+| 11:00 | **Calidad** (2 min) | Pestaña de GitHub Actions (CI en verde), informe de validación y tablero. | 712 pruebas automatizadas y 20 e2e, accesibilidad sin violaciones, 15/15 RF y 10/15 RNF cumplen, 0 incumplen. |
 | 13:00 | **Usabilidad** (1 min) | Tabla de resultados del informe de usabilidad. | Resultados frente a las metas del charter (si alguna no se alcanza, se dice y se explica). |
 | 14:00 | **Cierre** (1 min) | Diapositiva de trabajo futuro. | iOS, push remoto, ETA por la red vial, segundo plano. Preguntas. |
 
@@ -141,6 +141,6 @@ Antes de este ensayo se ejecutó un **ensayo técnico** de los flujos (login, GP
 | ¿Qué pasa si Render se duerme en plena demo? | La app muestra «Despertando el servidor» y reconecta sola; se calienta 10 minutos antes y hay plan B local. |
 | ¿Cómo se sabe que el dato del bus es confiable? | Se muestra «Validado hace Xs»; pasados 30 s, o sin conexión, el dato se anula con un sello en lugar de mostrarse como vigente. |
 | ¿Qué patrones de diseño aplicaron? | Observer (salas de Socket.IO), Singleton, Adapter (api, socket, geolocalización), Decorator (middlewares) y Strategy (ETA). El plan completo está en el manual técnico y el estado final del plan de arquitectura. |
-| ¿Cómo garantizan la calidad? | CI obligatorio en cada PR, 656 pruebas automatizadas y 20 e2e con base real, accesibilidad sin violaciones y validación de requisitos documentada. |
+| ¿Cómo garantizan la calidad? | CI obligatorio en cada PR, 712 pruebas automatizadas y 20 e2e con base real, accesibilidad sin violaciones y validación de requisitos documentada. |
 | ¿Qué no lograron? | Seguimiento del conductor con la pantalla bloqueada, notificaciones push remotas, iOS y publicación en tiendas; están en trabajo futuro y fuera del alcance acordado en el charter v2. |
 | ¿Es seguro? | JWT y roles, contraseñas con bcrypt, `helmet`, CORS estricto, límite de intentos de login, registro solo con correo institucional y aprobación del administrador, y dependencias sin vulnerabilidades conocidas. |

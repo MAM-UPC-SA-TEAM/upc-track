@@ -1,6 +1,6 @@
 # Validación de RF y RNF (Q02)
 
-Fecha de ejecución: 18-nov-2026 · Responsable: equipo de desarrollo · Issue: #41 (Q02)
+Fecha de ejecución: 18-nov-2026 (revisión visual del mapa y navegadores: 28-nov-2026) · Responsable: equipo de desarrollo · Issue: #41 (Q02)
 
 Este documento es la evidencia de las checklists [`checklist_validacion_rf.md`](checklist_validacion_rf.md) y [`checklist_validacion_rnf.md`](checklist_validacion_rnf.md).
 
@@ -20,10 +20,10 @@ La validación se hizo en tres frentes. Hay que leer cada resultado con su frent
 
 | | Cumple | Parcial | Pendiente de validación manual | Total |
 |---|---|---|---|---|
-| **RF** | 11 | 0 | 4 | 15 |
+| **RF** | 15 | 0 | 0 | 15 |
 | **RNF** | 10 | 4 | 1 | 15 |
 
-Todos los RF clasificados como *Must* del flujo principal (login, ubicación en tiempo real, notificaciones, rutas, administración, ETA, registro, buses) cumplen. Los pendientes son de **validación visual del mapa** y de pruebas en **dispositivo real** (#39).
+Los 15 requisitos funcionales cumplen. Los cuatro del mapa (RF9, RF10, RF13 y RF14) se validaron el 28-nov en la réplica local (sección 5.2), no en la nube ni en un dispositivo real; las pruebas en dispositivo siguen en #39.
 
 ## 3. Resultados por requisito funcional
 
@@ -37,12 +37,12 @@ Todos los RF clasificados como *Must* del flujo principal (login, ubicación en 
 | RF6 Administración | **Cumple** | Crear, editar y eliminar ruta y bus; los cambios se reflejan en la lista del estudiante; editar o eliminar algo inexistente da 404 (en las tres entidades). |
 | RF7 Gestión de usuarios | **Cumple** | El admin lista, crea y cambia el rol; el estudiante recibe 403 en `/api/usuarios`, el conductor 403 al crear buses, un estudiante 403 al transmitir y sin token 401. e2e: alta y baja de usuarios. |
 | RF8 Actualización de ubicación | **Cumple** | Se envía cada 4 s (intervalo medido entre eventos: 4,00 a 4,01 s) y el estudiante ve cambios continuos. La **pérdida y recuperación de red** se cubre con pruebas automatizadas (reconexión de salas, estado «reintentando») y se verificó en un teléfono real (TECNO LG6n, Android 12, APK de la release, 18-nov): al cortar y recuperar los datos móviles la transmisión se reanudó sola (matriz de `07_pruebas_qa.md` §7). |
-| RF9 Recorrido en mapa | **Pendiente** | Hay pruebas del mapa (`mapa-bus.test.jsx`), pero la comprobación visual de varias rutas a la vez y de cruces cercanos requiere revisión manual con buses transmitiendo. |
-| RF10 Paraderos | **Pendiente** | Las paradas activas e inactivas se distinguen en la gestión de rutas (pruebas de admin); la diferencia visual en el mapa requiere revisión manual. |
+| RF9 Recorrido en mapa | **Cumple** (local) | Con «Todas» se dibujan las dos rutas con estilos distintos (continua y punteada), nombradas en los filtros. La revisión encontró que donde comparten calle una tapaba a la otra (#174); corregido en PR #175 y comprobado en el navegador y con prueba automatizada (sección 5.2). |
+| RF10 Paraderos | **Cumple** (local) | Las paradas se ven en el mapa; la inactiva se distingue con borde punteado y relleno tenue, y en la lista y la ficha dice «Inactiva» (sección 5.2). |
 | RF11 Tiempo estimado de llegada | **Cumple** | Con el bus acercándose a una parada, el ETA calculado con la lógica del cliente bajó de 7 a 4 min al pasar de 3,0 a 1,6 km. Prueba de pantalla: una velocidad nueva por socket actualiza el ETA. |
 | RF12 Registro y estado del bus | **Cumple** | Registro con correo institucional (400 con otro dominio); la cuenta queda pendiente (login 403 «aún no está activa»), el admin la aprueba y entonces entra (200). El estado del bus (`en_recorrido`, `detenido`, `fuera_de_servicio`) cambia y se refleja. e2e: registro y aprobación. |
-| RF13 Identificar bus | **Pendiente** | La placa de cada bus es única (restricción `UNIQUE` en la base); la ausencia de ambigüedad entre buses en el mapa requiere revisión manual. |
-| RF14 Información del bus | **Pendiente** | La API entrega nombre, placa, ruta, conductor y estado; falta confirmar visualmente la ficha al seleccionar un bus en el mapa. |
+| RF13 Identificar bus | **Cumple** (local) | Dos buses transmitiendo a la vez, cada uno con su rótulo («Bus 1», «Bus 2») en el mapa y su placa (única, restricción `UNIQUE`) en la ficha. |
+| RF14 Información del bus | **Cumple** (local) | Al elegir un bus, la ficha muestra nombre, placa, ruta, conductor, próxima parada y estado del dato («Validado · hace Xs»). |
 | RF15 Buses disponibles | **Cumple** | e2e: la lista de buses refleja en vivo cuando el conductor inicia o finaliza el recorrido. |
 
 ## 4. Resultados por requisito no funcional
@@ -55,7 +55,7 @@ Las cifras de tiempo de la réplica local **no** incluyen la latencia de red ni 
 | RNF2 Tema claro/oscuro | **Cumple** | Pruebas automatizadas de tema y configuración (Claro, Oscuro y Automático, persistido). |
 | RNF3 Disponibilidad 24/7 | **Parcial** | El endpoint `/api/health` responde (0,29 s con el servicio despierto) y hay plan de contingencia. Los planes gratuitos **no garantizan 24/7**: Render suspende a los 15 min (arranque en frío medido: **16,5 s**) y Neon a los 5. Se acepta como excepción documentada (riesgo R4 del charter v2). |
 | RNF4 Identidad institucional | **Pendiente** | La paleta está definida en `DESIGN.md` y `styles/tokens.css`; la conformidad con la identidad institucional la valida el docente visualmente. |
-| RNF5 Navegadores | **Parcial** | Flujo login → inicio → mapa verificado en **Chrome 157 y Edge 157** (mapa con 15 teselas, 0 errores de JavaScript). **Firefox y Safari no se probaron**: manual. |
+| RNF5 Navegadores | **Parcial** | Flujo login → inicio → mapa en Chrome 157 y Edge 157 (18-nov) y, el 28-nov, en **Chromium 159, Firefox 159 y WebKit 27.2** (motores de Playwright, réplica local) con mapa, buses en vivo y fichas. **Excepción:** no se probó en un Safari real (no hay equipo Apple); WebKit es su motor, pero no lo sustituye. |
 | RNF6 Responsive | **Cumple** | Móvil 390 px y tablet 768 px (18 mediciones cada uno): 0 desbordes horizontales, 0 controles menores de 24 px, un `h1` por pantalla, texto mínimo de 12 px, 0 fallos de contraste en la app y 0 errores de consola. Escritorio (1280 px): flujo login → mapa en Chrome y Edge sin errores y los e2e de Playwright. |
 | RNF7 Contraseña mínima de 8 | **Cumple** | El registro y el login con menos de 8 caracteres devuelven 400. |
 | RNF8 Cierre por inactividad | **Cumple** | 30 minutos de inactividad cierran la sesión; verificado con prueba automatizada con temporizador simulado. |
@@ -78,7 +78,9 @@ Con un conductor transmitiendo cada 4 s: el evento llega al estudiante en **6 ms
 | 1 | **Producción no tenía `helmet` ni las dependencias corregidas.** Las cabeceras de la nube mostraban `x-powered-by: Express` y no había HSTS: Render despliega `main` y esos cambios (PR #156) estaban en `develop`. | **Resuelto**: la release a `main` (PR #167) está desplegada y verificada en producción (sección 5.1). |
 | 2 | Un origen rechazado por CORS responde **500** en lugar de 403. No afecta a los navegadores (que lo bloquean igual). | **Resuelto en #20** (B05, errores centralizados): ahora responde 403 en JSON. |
 | 3 | No garantiza 24/7 en planes gratuitos (RNF3) y el arranque en frío tarda ~17 s (RNF12). | **Excepción documentada** (riesgo R4 del charter v2): aviso «Despertando el servidor», reconexión automática y plan B local. Calentar el servicio antes de la sustentación. |
-| 4 | RF9, RF10, RF13, RF14 y RNF4 necesitan revisión visual, y RNF5 necesita más navegadores (Firefox, Safari). RF8 ya se verificó en un teléfono real (TECNO LG6n). | Se completan con los otros dos dispositivos de #39 (M11, matriz en `07_pruebas_qa.md` §7) y en las pruebas de #42 (Q03). |
+| 4 | RF9, RF10, RF13 y RF14 necesitaban revisión visual y RNF5 más navegadores. | **Resuelto** el 28-nov (sección 5.2), salvo Safari real (excepción en RNF5). RNF4 sigue a juicio del docente. |
+| 5 | Con «Todas», una ruta tapaba a otra donde comparten calle (RF9). | **Resuelto** (#174, PR #175). Llega a producción con la release (#45). |
+| 6 | El lector de pantalla leía «1 minutos» en el tiempo de llegada. | **Resuelto** (PR #176). |
 
 No se encontró ningún requisito en estado «No cumple».
 
@@ -99,6 +101,20 @@ Ejecutada la noche del 18-nov-2026, justo después de fusionar la release de `de
 | Frontend (Cloudflare) | 200 en 0,31 s; las rutas de la SPA caen en `index.html`. El build de Workers terminó con éxito y el bundle de entrada cambió (`index-D2RFGX57` a `index-DpZiT7P3`); contiene los textos de la release («Mantén la app abierta y el teléfono cargando», «Reanudar transmisión», «Avisar a mi ruta», `enterKeyHint`, botón «Aprobar»). |
 
 **Qué no cubre esta verificación:** los flujos con sesión (login de los tres roles, aprobar cuentas, transmisión del conductor), la rotación del `JWT_SECRET` (no se puede ver desde fuera) y el APK, que se prueba en el teléfono (#39).
+
+### 5.2 Revisión visual del mapa y navegadores (28-nov-2026)
+
+Réplica local (PostgreSQL desechable) con dos rutas que se cruzan, cinco paradas (una inactiva) y dos conductores simulados con `scripts/dev/simular-recorrido.mjs`. Un guion de Playwright recorrió login → mapa → «Todas» → lista → ficha de cada bus → parada inactiva en Chromium, Firefox y WebKit a 390 × 844: en los tres, 9 teselas cargadas, dos trazos, rótulos de ambos buses, cinco paradas (una marcada como inactiva) y fichas completas. Las capturas se revisaron a simple vista.
+
+En Firefox y WebKit la consola registró errores al navegar de Inicio al mapa (un módulo diferido y la conexión del socket interrumpidos por el cambio de página en el servidor de desarrollo); el mapa y los datos en vivo funcionaron.
+
+| Evidencia | Captura |
+|---|---|
+| RF9: dos rutas en el tramo compartido (ya corregido) | ![Rutas superpuestas](img/validacion/rf9-rutas-superpuestas.jpg) |
+| RF10: parada inactiva | ![Parada inactiva](img/validacion/rf10-parada-inactiva.png) |
+| RF14: ficha del bus | ![Ficha del bus](img/validacion/rf14-ficha-bus.png) |
+| RNF5: Firefox | ![Firefox](img/validacion/rnf5-firefox.png) |
+| RNF5: WebKit | ![WebKit](img/validacion/rnf5-webkit.png) |
 
 ## 6. Guía para completar la validación manual en producción (~15 min)
 
