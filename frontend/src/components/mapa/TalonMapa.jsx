@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { NOTA_ETA, NOTA_ETA_VELOCIDAD } from '../../utils/textosETA'
+import { NOTA_ETA, NOTA_ETA_VELOCIDAD, unidadMinutos } from '../../utils/textosETA'
 import '../inicio/Talon.css'
 import './Mapa.css'
 
@@ -16,7 +16,7 @@ export default function TalonMapa({
   const cifra = !hayEta ? '' : minutos < 1 ? '<1' : minutos > 30 ? '30+' : String(minutos)
 
   const lectura = hayEta
-    ? `${titulo}${destino ? ', ' + destino : ''}: ${cifra} minutos. ${anulado ? 'Dato anulado: ' + SELLOS[fase] + '.' : 'Dato validado.'}`
+    ? `${titulo}${destino ? ', ' + destino : ''}: ${cifra} ${unidadMinutos(cifra)}. ${anulado ? 'Dato anulado: ' + SELLOS[fase] + '.' : 'Dato validado.'}`
     : mensajeVacio
 
   return (
