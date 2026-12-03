@@ -4,8 +4,7 @@ Dos perfiles de usuario virtual, calcados del uso real (ver PRODUCT.md):
   - Estudiante (lectura, 80 %): consulta el mapa y la información de la ruta. GET.
   - Conductor  (escritura, 20 %): transmite su GPS cada ~4 s. POST.
 
-Cada VU inicia sesión UNA vez (on_start). El rate limit de login solo cuenta los
-intentos fallidos, así que 30-100 logins exitosos desde una IP no lo activan.
+El login se hace UNA vez por rol y los VUs reutilizan el token (el login es raro y caro: bcrypt).
 
 Variables de entorno:
   UPC_USUARIO_ESTUDIANTE / UPC_CLAVE_ESTUDIANTE   (por defecto: estudiante / Admin123*)
@@ -14,6 +13,7 @@ Variables de entorno:
 """
 import os
 import random
+from threading import Lock
 
 from locust import HttpUser, between, constant_pacing, task
 
@@ -28,12 +28,29 @@ THINK_MAX = float(os.getenv("UPC_THINK_MAX", "5"))
 LAT0, LNG0 = 8.3085, -73.6165
 
 
+_TOKENS = {}
+_LOCK = Lock()
+
+
 class _Sesion(HttpUser):
     abstract = True
     usuario = ""
     clave = ""
 
     def on_start(self):
+        # Una sola sesión por rol: el primer VU inicia sesión y los demás reutilizan el token.
+        # Así el estrés mide el core (mapa y GPS) y no el login, que es raro en el uso real
+        # y caro (bcrypt); además evita activar el rate limit de login por fallos en ráfaga.
+        token = _TOKENS.get(self.usuario)
+        if token is None:
+            with _LOCK:
+                token = _TOKENS.get(self.usuario) or self._login()
+        if token is None:
+            self.stop()
+            return
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def _login(self):
         # Primera petición de la corrida: en Render free puede tardar ~1 min (arranque en frío).
         with self.client.post(
             "/api/auth/login",
@@ -44,10 +61,10 @@ class _Sesion(HttpUser):
         ) as r:
             if r.status_code != 200 or "token" not in r.text:
                 r.failure(f"login {r.status_code}: {r.text[:120]}")
-                self.stop()
-                return
+                return None
             r.success()
-            self.client.headers["Authorization"] = f"Bearer {r.json()['token']}"
+            _TOKENS[self.usuario] = r.json()["token"]
+            return _TOKENS[self.usuario]
 
     def _get(self, ruta, nombre=None):
         """GET que valida estado 200 y cuerpo JSON (evita falsos positivos)."""
@@ -99,6 +116,8 @@ class Conductor(_Sesion):
 
     def on_start(self):
         super().on_start()
+        if "Authorization" not in self.client.headers:
+            return
         self.id_bus = None
         datos = self._get("/api/buses/mi-bus")
         if isinstance(datos, dict):
