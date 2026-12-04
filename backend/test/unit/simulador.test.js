@@ -44,3 +44,22 @@ test('idaYVuelta: las paradas y luego las mismas al revés sin repetir la últim
   assert.deepEqual(v, [A, B, C, B, A])
   assert.equal(idaYVuelta([A, B]).length, 3)
 })
+
+import { trazadoPorCalles, trazadoDeParadas } from '../../../scripts/dev/simular-recorrido.mjs'
+
+test('trazadoPorCalles: usa la geometría de OSRM y mantiene las paradas en los extremos', async () => {
+  const fetchFalso = async () => ({ json: async () => ({ code: 'Ok', routes: [{ geometry: { coordinates: [[0, 0], [0.002, 0], [0.002, 0.01]] } }] }) })
+  const t = await trazadoPorCalles(A, B, 'http://osrm', fetchFalso)
+  assert.ok(t.length >= 4)
+  assert.deepEqual(t[0], A)
+  assert.deepEqual(t.at(-1), B)
+  assert.ok(t.some((p) => p.lng === 0.002)) // pasó por la esquina de la calle, no en línea recta
+})
+
+test('trazadoDeParadas: acumula la distancia a cada parada sobre el trazado', async () => {
+  const trazar = async (a, b) => [a, { lat: a.lat, lng: b.lng }, b] // en «L»
+  const { puntos, distParadas } = await trazadoDeParadas([A, C], trazar)
+  assert.equal(distParadas[0], 0)
+  assert.ok(Math.abs(distParadas[1] - largoM(puntos)) < 1e-6)
+  assert.ok(distParadas[1] > distanciaM(A, C)) // más largo que la recta
+})
