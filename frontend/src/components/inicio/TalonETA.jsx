@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMap, faRoute, faLocationDot, faRotate } from '@fortawesome/free-solid-svg-icons'
 import { textoEdad } from '../../utils/formato'
 import { tieneVelocidadReciente } from '../../utils/calcularETA'
-import { NOTA_ETA, NOTA_ETA_VELOCIDAD } from '../../utils/textosETA'
+import { NOTA_ETA, NOTA_ETA_VELOCIDAD, unidadMinutos } from '../../utils/textosETA'
 import { EsqueletoCifra } from '../shared/Esqueleto'
 import './Talon.css'
 
@@ -43,7 +43,7 @@ export default function TalonETA({
   const frescura = fase === 'vivo' && edad != null ? Math.max(0.06, 1 - edad / frescoMax) : 1
 
   const lectura = hayEta
-    ? `Tu bus llega a ${parada?.nombre} en ${cifra} minutos. ${anulado ? 'Dato anulado: ' + SELLOS[fase] + '.' : 'Dato validado.'}`
+    ? `Tu bus llega a ${parada?.nombre} en ${cifra} ${unidadMinutos(cifra)}. ${anulado ? 'Dato anulado: ' + SELLOS[fase] + '.' : 'Dato validado.'}`
     : sinDatosPorRed ? 'Sin conexión. No sabemos dónde está tu bus.'
     : fase === 'cargando' ? 'Buscando tu bus' : 'Ningún bus está transmitiendo ahora'
 

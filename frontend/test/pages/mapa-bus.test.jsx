@@ -1,6 +1,6 @@
 // «Ver bus» abre el mapa en la ruta del bus elegido, no en la primera ruta activa. (Issue U12)
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor, act } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { screen, waitFor, act, fireEvent } from '@testing-library/react'
 import { backend, socketFalso } from '../helpers/mundoFalso'
 import { abrirApp, estudiante } from '../helpers/abrirApp'
 import { distanciaKm } from '../../src/utils/calcularETA'
@@ -12,7 +12,9 @@ vi.mock('react-leaflet', () => {
   const Nada = () => null
   return {
     MapContainer: ({ children }) => <div data-testid="mapa">{children}</div>,
-    TileLayer: Nada, Marker: Nada, Polyline: Nada, CircleMarker: Nada, Tooltip: Nada,
+    TileLayer: Nada, Marker: Nada, CircleMarker: Nada, Tooltip: Nada,
+    // El orden en el DOM es el orden de dibujo: en el SVG de Leaflet lo último queda encima
+    Polyline: ({ className }) => <i data-testid="trazo" data-clase={className} />,
     ZoomControl: Nada, AttributionControl: Nada,
     useMap: () => ({ on: vi.fn(), off: vi.fn(), fitBounds: vi.fn(), panInside: vi.fn(), setView: vi.fn(), flyTo: vi.fn(), getZoom: () => 15, invalidateSize: vi.fn() }),
     useMapEvents: () => null,
@@ -88,5 +90,26 @@ describe('Mapa: ETA del bus elegido con su velocidad reciente (U24)', () => {
     act(() => socketFalso.desdeServidor('bus:location', { id_bus: 1, ...LEJOS, velocidad_kmh: 40 }))
     expect(await screen.findByText(new RegExp(`: ${a40} minutos`))).toBeInTheDocument()
     expect(screen.getByText(/velocidad actual del bus/)).toBeInTheDocument()
+  })
+})
+
+describe('Mapa: «Todas» las rutas (RF9, #174)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('dibuja todos los halos antes que las líneas, para que una ruta no tape a otra donde comparten calle', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('sin OSRM'))) // línea recta entre paradas
+    const paradas = (id) => ({ paradas: [
+      { id_parada: id * 10, nombre: `A${id}`, lat: 8.31, lng: -73.61, orden: 1 },
+      { id_parada: id * 10 + 1, nombre: `B${id}`, lat: 8.32, lng: -73.62, orden: 2 },
+    ] })
+    backend.respuestas['GET /api/paradas?ruta_id=1'] = paradas(1)
+    backend.respuestas['GET /api/paradas?ruta_id=2'] = paradas(2)
+    abrirApp('/mapa', estudiante)
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Todas/ }))
+
+    await waitFor(() => expect(screen.getAllByTestId('trazo')).toHaveLength(4))
+    const clases = screen.getAllByTestId('trazo').map((e) => e.dataset.clase)
+    expect(clases).toEqual(['ruta-casing', 'ruta-casing', 'ruta-verde', 'ruta-tinta'])
   })
 })

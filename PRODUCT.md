@@ -32,8 +32,8 @@ Lo que una app genérica de transporte (Google Maps y similares) no puede copiar
 - Territorio: Aguachica, Cesar. Calor y pleno sol; conexión móvil intermitente; teléfonos Android de gama baja y media son el caso esperado (por confirmar con datos de uso).
 - Idioma: español de Colombia, únicamente.
 - Hoy hay 3 roles (estudiante, conductor, administrador) con sesión propia. El registro público solo crea estudiantes; se prevé restringirlo a correos `@unicesar.edu.co` (issue #51).
-- Despliegue gratuito previsto: Vercel (frontend), Render free (backend, se suspende tras 15 min sin tráfico y tarda ~1 min en despertar) y Aiven free (MySQL). El diseño debe tolerar arranques en frío y reconexiones.
-- Existe una **landing pública** en `/` para la XV Feria de Emprendimiento UPC (superficie de persuasión, ya diseñada y fuera del alcance de este rediseño; contenido en `docs/docmuento feria de emprendimiento.md`). La app debe tener parentesco visual con ella sin copiar su modo.
+- Despliegue gratuito: Cloudflare (frontend), Render free (backend, se suspende tras 15 min sin tráfico y tarda ~1 min en despertar) y Neon free (PostgreSQL). El diseño debe tolerar arranques en frío y reconexiones.
+- Existe una **landing pública** en `/feria` (la portada `/` abre la aplicación) para la XV Feria de Emprendimiento UPC (superficie de persuasión, ya diseñada y fuera del alcance de este rediseño; contenido en `docs/docmuento feria de emprendimiento.md`). La app debe tener parentesco visual con ella sin copiar su modo.
 - Entrega final del semestre: 05-dic-2026. Equipo activo: una persona.
 
 ## Capabilities and Constraints
