@@ -5,7 +5,9 @@
 //
 //   COND_USER=conductor COND_PASS=... node scripts/dev/simular-recorrido.mjs \
 //     [--base http://localhost:3000] [--origin https://...] [--velocidad 25] [--intervalo 4] \
-//     [--pausa-parada 6] [--vueltas 0] [--confirmar-produccion]
+//     [--pausa-parada 6] [--vueltas 0] [--osrm URL] [--lineas-rectas] [--confirmar-produccion]
+//
+// El bus sigue las calles: el trazado entre paradas se pide a OSRM (como el mapa); --lineas-rectas lo desactiva.
 //
 // Las credenciales se leen SOLO del entorno. Escribe posiciones reales en la base del backend indicado: contra
 // un backend que no sea local exige --confirmar-produccion (el bus del conductor aparecerá en el mapa de todos).
@@ -59,6 +61,41 @@ export function idaYVuelta(paradas) {
   return [...paradas, ...paradas.slice(0, -1).reverse()]
 }
 
+/**
+ * Trazado por calles entre dos puntos usando OSRM (el mismo servicio que dibuja la ruta en el mapa).
+ * Si OSRM no responde, cae a la línea recta entre ambos. Devuelve una lista de { lat, lng }.
+ */
+export async function trazadoPorCalles(a, b, osrm = 'https://router.project-osrm.org', fetchFn = fetch) {
+  const recta = [{ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng }]
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      const url = `${osrm}/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`
+      const r = await fetchFn(url)
+      const j = await r.json()
+      if (j.code === 'Ok' && j.routes?.[0]?.geometry?.coordinates?.length > 1) {
+        return [recta[0], ...j.routes[0].geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), recta[1]]
+      }
+    } catch { /* reintenta */ }
+    await new Promise((res) => setTimeout(res, 800))
+  }
+  return recta
+}
+
+/**
+ * Arma la línea quebrada que sigue las calles pasando por todas las paradas, en orden.
+ * Devuelve { puntos, distParadas } con la distancia acumulada (m) a la que cae cada parada.
+ */
+export async function trazadoDeParadas(paradas, trazar = trazadoPorCalles) {
+  const puntos = [{ lat: paradas[0].lat, lng: paradas[0].lng }]
+  const distParadas = [0]
+  for (let i = 1; i < paradas.length; i++) {
+    const tramo = await trazar(paradas[i - 1], paradas[i])
+    puntos.push(...tramo.slice(1))
+    distParadas.push(largoM(puntos))
+  }
+  return { puntos, distParadas }
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -67,6 +104,8 @@ async function main() {
   const VEL_KMH = Number(opt('--velocidad', '25'))
   const INTERVALO_S = Number(opt('--intervalo', '4'))
   const PAUSA_S = Number(opt('--pausa-parada', '0'))
+  const OSRM = opt('--osrm', 'https://router.project-osrm.org')
+  const RECTAS = args.includes('--lineas-rectas') // sin OSRM: une las paradas en línea recta
   const VUELTAS = Number(opt('--vueltas', '0')) // 0 = hasta Ctrl+C
   const { COND_USER, COND_PASS } = process.env
 
@@ -102,7 +141,12 @@ async function main() {
     .map((p) => ({ lat: Number(p.lat), lng: Number(p.lng), nombre: p.nombre }))
   if (puntos.length < 2) throw new Error(`La ruta «${bus.nombre_ruta}» tiene menos de 2 paradas: no hay recorrido que simular.`)
 
-  const recorrido = idaYVuelta(puntos)
+  const paradasRecorrido = idaYVuelta(puntos)
+  console.log(RECTAS ? 'Uniendo paradas en línea recta.' : 'Calculando el trazado por calles (OSRM)…')
+  const { puntos: recorrido, distParadas } = await trazadoDeParadas(
+    paradasRecorrido,
+    RECTAS ? async (a, b) => [a, b] : (a, b) => trazadoPorCalles(a, b, OSRM),
+  )
   const total = largoM(recorrido)
   const pasoM = (VEL_KMH * 1000 / 3600) * INTERVALO_S
   console.log(`Bus «${bus.nombre}» (${bus.placa}) · ruta «${bus.nombre_ruta}» · ${puntos.length} paradas · vuelta de ${(total / 1000).toFixed(2)} km a ${VEL_KMH} km/h (un envío cada ${INTERVALO_S} s)`)
@@ -122,8 +166,15 @@ async function main() {
   const dormir = (s) => new Promise((r) => setTimeout(r, s * 1000))
   let d = 0
   let vuelta = 0
-  let ultimaParada = -1
+  let siguienteParada = 1
   while (!detenido) {
+    // Si el paso cruza una parada, el bus se detiene justo en ella (y espera si hay --pausa-parada)
+    let enParada = null
+    if (siguienteParada < distParadas.length && d >= distParadas[siguienteParada]) {
+      d = distParadas[siguienteParada]
+      enParada = paradasRecorrido[siguienteParada]
+      siguienteParada++
+    }
     const pos = posicionEnRuta(recorrido, d)
     try {
       await api('POST', '/api/ubicacion', token, { id_bus: bus.id_bus, lat: pos.lat, lng: pos.lng })
@@ -132,9 +183,8 @@ async function main() {
       console.error(`Envío fallido: ${e.message}`)
       if (e.status === 401 || e.status === 403) return terminar()
     }
-    if (PAUSA_S > 0 && pos.indice !== ultimaParada && distanciaM(pos, recorrido[pos.indice]) < pasoM / 2) {
-      ultimaParada = pos.indice
-      console.log(`  parada «${recorrido[pos.indice].nombre}»: espera ${PAUSA_S} s`)
+    if (enParada && PAUSA_S > 0) {
+      console.log(`  parada «${enParada.nombre}»: espera ${PAUSA_S} s`)
       await dormir(PAUSA_S)
     }
     await dormir(INTERVALO_S)
@@ -142,7 +192,7 @@ async function main() {
     if (d >= total) {
       d = 0
       vuelta++
-      ultimaParada = -1
+      siguienteParada = 1
       if (VUELTAS > 0 && vuelta >= VUELTAS) return terminar()
     }
   }
