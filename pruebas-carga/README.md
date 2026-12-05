@@ -51,6 +51,44 @@ Variables de ajuste: `UPC_VUS` (carga), `UPC_VUS_INICIO`, `UPC_VUS_MAX`, `UPC_VU
 
 La corrida de carga termina con código de salida `0` si cumple los objetivos y `1` si no (`umbrales.py`).
 
+## Demo en vivo de la sustentación (2,5 min)
+
+Una sola vez, antes del día:
+
+```powershell
+cd pruebas-carga
+Copy-Item .env.demo.ejemplo .env.demo   # y completar UPC_CLAVE_ESTUDIANTE / UPC_CLAVE_CONDUCTOR (no se versiona)
+```
+
+Al empezar el bloque de pruebas (el backend ya despierto):
+
+```powershell
+cd pruebas-carga
+.\demo.ps1
+```
+
+`demo.ps1` despierta el backend, corre [demo.py](demo.py) (15 VUs: rampa 20 s, meseta 2 min, bajada 10 s) y, al
+terminar, **abre solo** `resultados/demo.html`. Mientras corre, mostrar los scripts (`escenarios.py`, `carga.py`,
+`estres.py`) y las láminas; la tabla de la consola se actualiza cada 5 s. Al volver, el reporte ya está en el
+navegador. Los resultados oficiales de las láminas siguen siendo los de `RESULTADOS.md`; la demo es solo la
+prueba de que la suite funciona en vivo.
+
+## Estrés fuerte (opcional, fuera de la sustentación)
+
+Para buscar el punto de quiebre real de Render + Neon, que la corrida de 80 VUs no alcanzó:
+
+```powershell
+cd pruebas-carga
+.\estres-fuerte.ps1                      # 25 → 250 VUs, +25 cada 60 s (~10 min), pide confirmación
+.\estres-fuerte.ps1 -Maximo 400 -Paso 50 # más agresivo
+```
+
+Aborta solo si el error acumulado supera `-AbortarError` (5 % por defecto) y guarda
+`resultados/estres-fuerte.html` y `.csv`. Precauciones: correr **una sola vez** y **no justo antes de exponer**
+(cuota de Render/Neon y filas de GPS en la base); desde un internet estable, porque si el equipo o la red se
+saturan se mide la conexión y no el servidor; señales de quiebre: p95 que se dispara, 502/503 y timeouts.
+Si se obtienen números nuevos, actualizar `RESULTADOS.md` y las láminas 3, 4 y 5.
+
 ## Cómo leer el reporte
 
 - `resultados/*.html`: gráficas de VUs, RPS, tiempos de respuesta (p50/p95) y fallos en el tiempo; pestaña
